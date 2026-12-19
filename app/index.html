@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<title>Nextup</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="setup">
+  <form id="setup">
+    <label for="time">Minutes, or 5:30</label>
+    <div class="row">
+      <input id="time" autocomplete="off" spellcheck="false">
+      <button id="start" type="submit">Start</button>
+    </div>
+    <p id="message" role="status"></p>
+  </form>
+  <output id="clock" aria-live="off"></output>
+  <div id="controls">
+    <button id="pause" type="button">Pause</button>
+    <button id="reset" type="button">Reset</button>
+  </div>
+  <button id="close" type="button" aria-label="Close" title="Close">&#x2715;</button>
+  <script src="parse.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+name: Build and test
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx electron --version
+      - run: npm run dist
+      - name: Install the Ubuntu package and a desktop to test on
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mutter dbus-x11
+          sudo apt-get install -y ./dist/*amd64.deb || sudo apt-get install -y ./dist/*x64.deb
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+      - name: Test the installed app (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          export NEXTUP_APP="$(readlink -f "$(which nextup)")"
+          xvfb-run -a -s "-screen 0 1920x1080x24" dbus-run-session -- bash -c 'mutter --x11 & sleep 4; npm test'
+      - name: Test the packaged app (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          export NEXTUP_APP="$(ls -d "$PWD"/dist/mac*/"Nextup.app")/Contents/MacOS/Nextup"
+          npm test
+      - name: Test the packaged app (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          export NEXTUP_APP="$(cygpath -w "$PWD/dist/win-unpacked/Nextup.exe")"
+          npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nextup-${{ matrix.os }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.deb
+            test/out/*.png

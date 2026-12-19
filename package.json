@@ -1,0 +1,30 @@
+{
+  "name": "nextup",
+  "productName": "Nextup",
+  "version": "1.0.0",
+  "description": "Countdown timer that stays on top of your slides, on Windows, Mac and Ubuntu",
+  "author": "Swai <noreply@example.com>",
+  "license": "MIT",
+  "private": true,
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/parse.test.js && node test/app.test.js",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.roevsw.nextup",
+    "files": ["app/**/*"],
+    "directories": { "output": "dist" },
+    "artifactName": "nextup-${version}-${os}-${arch}.${ext}",
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }] },
+    "nsis": { "artifactName": "nextup-${version}-windows-setup.${ext}" },
+    "portable": { "artifactName": "nextup-${version}-windows-portable.${ext}" },
+    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }], "category": "public.app-category.productivity", "identity": "-", "hardenedRuntime": false },
+    "linux": { "target": [{ "target": "deb", "arch": ["x64", "arm64"] }], "category": "Utility", "maintainer": "Swai <noreply@example.com>", "executableArgs": ["--ozone-platform=x11"] }
+  }
+}
