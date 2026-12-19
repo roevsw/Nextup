@@ -22,7 +22,13 @@ jobs:
         with:
           node-version: 24
       - run: npm ci 2>&1 | tee -a ci.log
-      - run: node node_modules/electron/install.js 2>&1 | tee -a ci.log
+      - name: Download Electron, retrying if the network fails
+        run: |
+          for i in 1 2 3 4; do
+            node node_modules/electron/install.js 2>&1 | tee -a ci.log && exit 0
+            sleep 15
+          done
+          exit 1
       - run: npm run dist 2>&1 | tee -a ci.log
       - name: Install the Ubuntu package and a desktop to test on
         if: runner.os == 'Linux'

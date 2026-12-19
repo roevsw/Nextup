@@ -12,9 +12,14 @@ app.whenReady().then(async () => {
   const win = new BrowserWindow({ ...display.bounds, backgroundColor: '#ff00ff', alwaysOnTop: process.env.RIVAL === '1' });
   win.removeMenu?.();
   await win.loadURL('data:text/html,<body style="background:%23ff00ff">');
-  win.setFullScreen(true);
+  // A Mac sometimes ignores the first request, so ask again until it is really full screen.
+  for (let i = 0; i < 4 && !win.isFullScreen(); i++) {
+    win.focus();
+    win.setFullScreen(true);
+    for (let t = 0; t < 25 && !win.isFullScreen(); t++) await sleep(200);
+  }
   win.focus();
-  await sleep(process.platform === 'darwin' ? 5000 : 3000);
+  await sleep(3000); // let the switch animation finish
   const size = { width: Math.round(display.bounds.width * display.scaleFactor), height: Math.round(display.bounds.height * display.scaleFactor) };
   const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: size });
   const src = sources.find((s) => s.display_id === String(display.id)) || (sources.length === 1 ? sources[0] : null);
