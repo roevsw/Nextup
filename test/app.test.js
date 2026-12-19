@@ -54,7 +54,8 @@ async function open(data, ...args) {
 const clock = 'document.getElementById("clock").textContent';
 const click = (id) => `document.getElementById("${id}").click()`;
 const type = (t) => `document.getElementById("time").value=${JSON.stringify(t)};${click('start')}`;
-const rect = '[screenX,screenY,outerWidth,outerHeight].join()';
+// The visible part only: on Ubuntu the outer size can include an invisible shadow border.
+const rect = '[screenX+(outerWidth-innerWidth)/2,screenY+(outerHeight-innerHeight)/2,innerWidth,innerHeight].join()';
 
 async function slides(name, where, rival) {
   const out = path.join(outDir, `${process.platform}-${name}`);
@@ -104,6 +105,7 @@ async function onTop() {
   const a = await open('ontop', '10');
   assert.match(await a.js(clock), /^(10:00|9:5\d)$/, 'a time on the command line starts at once');
   const where = await a.js(rect);
+  console.log(`     timer at ${where}; outer ${await a.js('[screenX,screenY,outerWidth,outerHeight].join()')}`);
   const failures = [];
   for (const [name, rival] of [['slideshow', false], ['rival-on-top-window', true]]) {
     const r = await slides(name, where, rival);
