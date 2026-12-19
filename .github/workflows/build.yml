@@ -1,9 +1,10 @@
 name: Build and test
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     strategy:
@@ -12,17 +13,21 @@ jobs:
         os: [windows-latest, macos-latest, ubuntu-22.04, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm ci
-      - run: npx electron --version
-      - run: npm run dist
+      - run: npm ci 2>&1 | tee -a ci.log
+      - run: npx electron --version 2>&1 | tee -a ci.log
+      - run: npm run dist 2>&1 | tee -a ci.log
       - name: Install the Ubuntu package and a desktop to test on
         if: runner.os == 'Linux'
         run: |
+          exec > >(tee -a ci.log) 2>&1
           sudo apt-get update
           sudo apt-get install -y xvfb mutter dbus-x11
           sudo apt-get install -y ./dist/*amd64.deb || sudo apt-get install -y ./dist/*x64.deb
@@ -32,18 +37,17 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           export NEXTUP_APP="$(readlink -f "$(which nextup)")"
-          xvfb-run -a -s "-screen 0 1920x1080x24" dbus-run-session -- bash -c 'mutter --x11 & sleep 4; npm test'
+          xvfb-run -a -s "-screen 0 1920x1080x24" dbus-run-session -- bash -c 'mutter --x11 & sleep 4; npm test' 2>&1 | tee -a ci.log
       - name: Test the packaged app (Mac)
         if: runner.os == 'macOS'
         run: |
           export NEXTUP_APP="$(ls -d "$PWD"/dist/mac*/"Nextup.app")/Contents/MacOS/Nextup"
-          npm test
+          npm test 2>&1 | tee -a ci.log
       - name: Test the packaged app (Windows)
         if: runner.os == 'Windows'
-        shell: bash
         run: |
           export NEXTUP_APP="$(cygpath -w "$PWD/dist/win-unpacked/Nextup.exe")"
-          npm test
+          npm test 2>&1 | tee -a ci.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -53,3 +57,16 @@ jobs:
             dist/*.dmg
             dist/*.deb
             test/out/*.png
+      - name: Save the log and screenshots to a branch
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/report"
+          echo "${{ job.status }} ${{ github.sha }}" > "$RUNNER_TEMP/report/result.txt"
+          cp ci.log "$RUNNER_TEMP/report/" || true
+          cp test/out/* "$RUNNER_TEMP/report/" || true
+          ls -l dist > "$RUNNER_TEMP/report/files.txt" || true
+          cd "$RUNNER_TEMP/report"
+          git init -q -b report
+          git add -A
+          git -c user.name=build -c user.email=build@localhost commit -q -m "Build report"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "report:refs/heads/report/${{ matrix.os }}"
