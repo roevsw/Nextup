@@ -1,3 +1,6 @@
 node_modules/
 dist/
 test/out/
+helper/bin/
+.DS_Store
+__pycache__/

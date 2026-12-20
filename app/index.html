@@ -8,17 +8,30 @@
 </head>
 <body data-state="setup">
   <form id="setup">
-    <label for="time">Minutes, or 5:30</label>
+    <div class="top">
+      <label for="time" id="label">Minutes, or 5:30</label>
+      <button id="mode" type="button">Use a date</button>
+    </div>
     <div class="row">
       <input id="time" autocomplete="off" spellcheck="false">
+      <input id="until" type="datetime-local" aria-label="Date and time to count to" hidden>
       <button id="start" type="submit">Start</button>
     </div>
     <p id="message" role="status"></p>
+    <div id="saving" hidden>
+      <label for="saver">Show as screen saver</label>
+      <select id="saver"></select>
+    </div>
+    <div id="dimming">
+      <label><input id="dim" type="checkbox"> Dim other windows</label>
+      <input id="strength" type="range" min="5" max="80" step="5" aria-label="How dark">
+    </div>
   </form>
   <output id="clock" aria-live="off"></output>
   <div id="controls">
     <button id="pause" type="button">Pause</button>
     <button id="reset" type="button">Reset</button>
+    <button id="full" type="button">Full screen</button>
   </div>
   <button id="close" type="button" aria-label="Close" title="Close">&#x2715;</button>
   <script src="parse.js"></script>

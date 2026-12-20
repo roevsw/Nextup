@@ -1,7 +1,7 @@
 name: Build and test
 on:
   push:
-    branches: [main]
+    branches: [main, 'nextup-*']
   workflow_dispatch:
 permissions:
   contents: write
@@ -71,8 +71,10 @@ jobs:
           cp ci.log "$RUNNER_TEMP/report/" || true
           cp test/out/* "$RUNNER_TEMP/report/" || true
           ls -l dist > "$RUNNER_TEMP/report/files.txt" || true
+          name="$(git log -1 --format=%an)"
+          email="$(git log -1 --format=%ae)"
           cd "$RUNNER_TEMP/report"
           git init -q -b report
           git add -A
-          git -c user.name=build -c user.email=build@localhost commit -q -m "Build report"
+          git -c user.name="$name" -c user.email="$email" commit -q -m "Build report"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "report:refs/heads/report/${{ matrix.os }}"

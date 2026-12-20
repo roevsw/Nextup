@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<title>Nextup countdown</title>
+<link rel="stylesheet" href="full.css">
+</head>
+<body>
+  <div id="middle">
+  <main id="columns">
+    <span id="plus" hidden>+</span>
+    <div id="days"><b></b><small>Days</small></div>
+    <div id="hours"><b></b><small>Hours</small></div>
+    <div id="minutes"><b></b><small>Minutes</small></div>
+    <div id="seconds"><b></b><small>Seconds</small></div>
+  </main>
+  <p id="deadline" hidden></p>
+  </div>
+  <p id="hint">Press Esc or click to go back to the small timer</p>
+  <script src="parse.js"></script>
+  <script src="full.js"></script>
+</body>
+</html>

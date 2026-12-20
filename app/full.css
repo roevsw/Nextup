@@ -1,0 +1,21 @@
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: #000; color: #fff; cursor: none; user-select: none;
+  font-family: system-ui, "Segoe UI", Ubuntu, sans-serif;
+  display: flex; align-items: center; justify-content: center;
+}
+#middle { transition: transform 2s; }
+#deadline { margin-top: 4vw; text-align: center; font-size: max(16px, 1.8vw); opacity: .65; }
+#columns { display: flex; justify-content: center; gap: 5vw; line-height: 1; }
+#columns div { text-align: center; }
+b, #plus { font-weight: 200; font-variant-numeric: tabular-nums; }
+#plus { margin-right: -3vw; }
+small { display: block; margin-top: 1.2vw; font-size: max(14px, 2vw); text-transform: uppercase; letter-spacing: .08em; opacity: .65; }
+#hint { position: fixed; bottom: 4vh; font-size: 16px; opacity: 0; transition: opacity .3s; }
+body.moved { cursor: default; }
+body.moved #hint { opacity: .75; }
+body.paused #columns { opacity: .55; }
+body.soon { color: #ffb52e; }
+body.over { background: #a3231b; }

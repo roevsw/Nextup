@@ -1,16 +1,17 @@
 {
   "name": "nextup",
   "productName": "Nextup",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Countdown timer that stays on top of your slides, on Windows, Mac and Ubuntu",
   "author": "Swai <noreply@example.com>",
   "license": "MIT",
   "private": true,
   "main": "app/main.js",
   "scripts": {
-    "start": "electron .",
-    "test": "node test/parse.test.js && node test/app.test.js",
-    "dist": "electron-builder --publish never"
+    "helper": "node helper/build.js",
+    "start": "npm run helper && electron .",
+    "test": "npm run helper && node test/parse.test.js && node test/stack.test.js && node test/app.test.js",
+    "dist": "npm run helper && electron-builder --publish never"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -19,6 +20,7 @@
   "build": {
     "appId": "io.github.roevsw.nextup",
     "files": ["app/**/*"],
+    "extraResources": [{ "from": "helper/bin", "to": "helper" }],
     "directories": { "output": "dist" },
     "artifactName": "nextup-${version}-${os}-${arch}.${ext}",
     "win": { "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }] },
