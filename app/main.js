@@ -94,14 +94,14 @@ function cover(displays, deadline) {
     const w = new BrowserWindow({
       ...bounds,
       frame: false,
-      resizable: false,
+      hasShadow: false,
       alwaysOnTop: true,
       skipTaskbar: true,
       show: false,
       backgroundColor: '#000000',
       title: 'Nextup countdown',
       // A Mac would move a real full-screen window to a Space of its own, away from the slides.
-      ...(isMac ? { type: 'panel', enableLargerThanScreen: true, fullscreenable: false, hasShadow: false, roundedCorners: false } : { fullscreen: true }),
+      ...(isMac ? { type: 'panel', enableLargerThanScreen: true, resizable: false, fullscreenable: false, roundedCorners: false } : {}),
       webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false }
     });
     if (isMac) w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
@@ -111,6 +111,8 @@ function cover(displays, deadline) {
       if (isMac) w.setBounds(bounds);
       // It takes the keyboard so that Esc closes it and does not end the slide show.
       if (i === 0) w.show(); else w.showInactive();
+      // Windows and Linux only go full screen reliably once the window is visible.
+      if (!isMac) w.setFullScreen(true);
       stayOnTop();
       if (win) win.hide();
     });

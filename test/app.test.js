@@ -24,8 +24,10 @@ let port = 9300 + Math.floor(Math.random() * 500);
 async function open(data, ...args) {
   port++;
   const flags = [...linux, `--remote-debugging-port=${port}`, `--user-data-dir=${path.join(tmp, data)}`];
-  const exe = process.env.NEXTUP_APP || electron;
-  const child = track(spawn(exe, process.env.NEXTUP_APP ? [...flags, ...args] : args[0] === '-r' ? [...flags, ...args, root] : [...flags, root, ...args], { stdio: ['ignore', 'ignore', 'pipe'] }));
+  // A packaged app cannot load a helper script first, so that always runs from the source.
+  const [exe, all] = args[0] === '-r' ? [electron, [...flags, ...args, root]]
+    : process.env.NEXTUP_APP ? [process.env.NEXTUP_APP, [...flags, ...args]] : [electron, [...flags, root, ...args]];
+  const child = track(spawn(exe, all, { stdio: ['ignore', 'ignore', 'pipe'] }));
   let err = '';
   child.stderr.on('data', (d) => { err += d; });
   const exited = new Promise((r) => child.on('exit', r));
@@ -178,7 +180,6 @@ async function deadline() {
 
 // The screen saver itself, with a pretended time without use.
 async function screenSaver() {
-  if (process.env.NEXTUP_APP) return; // a packaged app takes no pretended idle time
   const data = path.join(tmp, 'saver');
   fs.mkdirSync(data, { recursive: true });
   process.env.IDLE_FILE = path.join(tmp, 'idle');
@@ -270,11 +271,13 @@ async function onTop() {
 }
 
 (async () => {
-  await controls();
-  await fullScreen();
-  await deadline();
-  await screenSaver();
-  await dimming();
-  await onTop();
+  // Run them all even when one fails, so one run shows everything that is wrong.
+  let failed = 0;
+  for (const test of [controls, fullScreen, deadline, screenSaver, dimming, onTop]) {
+    try { await test(); } catch (e) { failed++; console.error(`FAIL ${test.name}:`, e); }
+    for (const c of started.splice(0)) if (c.exitCode === null && c.signalCode === null) c.kill();
+    await sleep(500);
+  }
+  if (failed) process.exit(1);
   fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
 })().catch((e) => { console.error(e); process.exit(1); });
