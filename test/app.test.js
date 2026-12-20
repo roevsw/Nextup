@@ -216,9 +216,10 @@ async function dimming() {
   fs.mkdirSync(data, { recursive: true });
   fs.writeFileSync(path.join(data, 'settings.json'), JSON.stringify({ dim: { on: true, strength: 50 } }));
   const out = path.join(outDir, `${process.platform}-dim`);
-  fs.rmSync(out + '.json', { force: true });
+  for (const end of ['.json', '.order']) fs.rmSync(out + end, { force: true });
+  const tell = (order) => { fs.writeFileSync(out + '.new', order); fs.renameSync(out + '.new', out + '.order'); };
   const pair = track(spawn(electron, [...linux, path.join(__dirname, 'pair.js')], {
-    stdio: ['pipe', 'inherit', 'inherit'], env: { ...process.env, OUT: out, PAIR_DATA: path.join(tmp, 'pair') }
+    stdio: 'inherit', env: { ...process.env, OUT: out, PAIR_DATA: path.join(tmp, 'pair') }
   }));
   const pairDone = new Promise((r) => pair.on('exit', r));
   await sleep(4000);
@@ -240,11 +241,11 @@ async function dimming() {
     return mine[0][0];
   };
   const before = await order();
-  pair.stdin.write('swap\n');
+  tell('swap');
   await sleep(2500);
   assert.notStrictEqual(await order(), before, 'the other window came to the front');
   console.log('ok   the dark layer follows the front window');
-  pair.stdin.write('photo\n');
+  tell('photo');
   assert.strictEqual(await pairDone, 0, 'stand-in windows failed');
   const r = JSON.parse(fs.readFileSync(out + '.json', 'utf8'));
   if (r.error && !process.env.CI) console.log('skip brightness: this terminal may not photograph the screen');

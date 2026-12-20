@@ -1,6 +1,7 @@
 'use strict';
 // Two white stand-in windows side by side, for the dimming test. "swap" brings the one
-// behind to the front; "photo" measures how bright each one looks on the screen.
+// behind to the front; "photo" measures how bright each one looks on the screen. These
+// orders come in a file, because on Windows a window program cannot read its input.
 const { app, BrowserWindow, desktopCapturer, screen } = require('electron');
 const fs = require('fs');
 app.setPath('userData', process.env.PAIR_DATA);
@@ -25,9 +26,13 @@ app.whenReady().then(async () => {
   raise(back);
   await sleep(300);
   raise(front);
-  process.stdin.on('data', async (d) => {
-    if (String(d).includes('swap')) { [front, back] = [back, front]; raise(front); }
-    if (!String(d).includes('photo')) return;
+  const order = process.env.OUT + '.order';
+  for (;;) {
+    await sleep(100);
+    if (!fs.existsSync(order)) continue;
+    const photo = fs.readFileSync(order, 'utf8') === 'photo';
+    fs.rmSync(order);
+    if (!photo) { [front, back] = [back, front]; raise(front); continue; }
     let result;
     try {
       const k = display.scaleFactor;
@@ -45,6 +50,6 @@ app.whenReady().then(async () => {
       result = { front: level(front), back: level(back) };
     } catch (e) { result = { error: String(e) }; }
     fs.writeFileSync(process.env.OUT + '.json', JSON.stringify(result));
-    app.exit(0);
-  });
+    return app.exit(0);
+  }
 });

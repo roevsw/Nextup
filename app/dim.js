@@ -33,7 +33,7 @@ function shade(layer, value) {
   layer.value = value;
   if (layer.w.isDestroyed()) return;
   // Linux has no window opacity, so there the page itself changes.
-  if (isLinux) layer.w.webContents.executeJavaScript(`document.body.style.opacity=${value}`).catch(() => {});
+  if (isLinux) layer.w.webContents.executeJavaScript(`document.body.style.background='rgba(0,0,0,${value})'`).catch(() => {});
   else layer.w.setOpacity(value);
 }
 
