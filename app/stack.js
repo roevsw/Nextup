@@ -9,15 +9,15 @@ function onScreen([, , x, y, w, h], s) {
   return cx >= s.x && cx < s.x + s.width && cy >= s.y && cy < s.y + s.height;
 }
 
-// Returns null when there is nothing to dim, otherwise the last window to keep bright
-// and the first one to darken (null when only the desktop is behind).
+// Returns null when there is nothing to dim, otherwise all windows to keep bright, the
+// last of them, and the first one to darken (null when only the desktop is behind).
 function split(windows, ours, screen) {
   const list = windows.filter((w) => !ours.has(w[0]) && onScreen(w, screen));
   if (!list.length) return null;
   // A dialog or sheet sits inside the window it belongs to; keep both bright.
   let i = 0;
   while (list[i + 1] && list[i + 1][1] === list[0][1] && inside(list[i], list[i + 1])) i++;
-  return { bright: list[i][0], dark: list[i + 1] ? list[i + 1][0] : null };
+  return { front: list.slice(0, i + 1).map((w) => w[0]), bright: list[i][0], dark: list[i + 1] ? list[i + 1][0] : null };
 }
 
 // Is this layer really behind the bright window and in front of the dark one?

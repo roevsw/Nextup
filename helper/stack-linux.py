@@ -1,12 +1,14 @@
 #!/usr/bin/python3
 """Prints the ordinary windows on screen, front to back, each time they change:
 one JSON line of [id, pid, x, y, width, height]. Reads no titles or contents.
-The desktop comes separately. Stops when Nextup closes its end of the pipe."""
+The desktop comes separately. Stops when Nextup closes its end of the pipe.
+
+A line of ids from Nextup brings those windows to the front, one after the other."""
 import ctypes as c
 import json
 import os
+import select
 import sys
-import threading
 import time
 
 X = c.CDLL('libX11.so.6')
@@ -20,6 +22,15 @@ X.XGetWindowProperty.argtypes = [P, UL, UL, c.c_long, c.c_long, I, UL, c.POINTER
 X.XGetGeometry.argtypes = [P, UL, c.POINTER(UL), c.POINTER(I), c.POINTER(I), c.POINTER(U), c.POINTER(U), c.POINTER(U), c.POINTER(U)]
 X.XTranslateCoordinates.argtypes = [P, UL, UL, I, I, c.POINTER(I), c.POINTER(I), c.POINTER(UL)]
 X.XFree.argtypes = [P]
+
+
+class ClientMessage(c.Structure):
+    _fields_ = [('type', I), ('serial', UL), ('send_event', I), ('display', P), ('window', UL),
+                ('message_type', UL), ('format', I), ('data', c.c_long * 5), ('rest', c.c_long * 24)]
+
+
+X.XSendEvent.argtypes = [P, UL, I, c.c_long, c.POINTER(ClientMessage)]
+X.XFlush.argtypes = [P]
 
 # A window can disappear while it is being asked about; that must not end the program.
 HANDLER = c.CFUNCTYPE(I, P, P)
@@ -80,17 +91,30 @@ def stack():
     return json.dumps({'windows': rows, 'desktop': desktop})
 
 
-def watch():
-    while os.read(0, 4096):
-        pass
-    os._exit(0)
+def to_front(ids):
+    # The first is the dark layer, which may only just have been shown.
+    for _ in range(20):
+        if ids[0] in prop(root, '_NET_CLIENT_LIST_STACKING'):
+            break
+        time.sleep(0.025)
+    for w in ids:
+        # 33 is a client message; 2 asks as a window tool would, 0 means "above".
+        e = ClientMessage(type=33, window=w, message_type=atom('_NET_RESTACK_WINDOW'), format=32, data=(2, 0, 0, 0, 0))
+        X.XSendEvent(d, root, 0, (1 << 19) | (1 << 20), c.byref(e))
+    X.XFlush(d)
 
 
-threading.Thread(target=watch, daemon=True).start()
-last = ''
+last, text = '', b''
 while True:
     line = stack()
     if line != last:
         print(line, flush=True)
         last = line
-    time.sleep(0.1)
+    if select.select([0], [], [], 0.1)[0]:
+        got = os.read(0, 4096)
+        if not got:
+            break
+        *lines, text = (text + got).split(b'\n')
+        for one in lines:
+            if one:
+                to_front([int(i) for i in one.split()])

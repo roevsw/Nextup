@@ -199,6 +199,11 @@ async function screenSaver() {
   await sleep(2500);
   assert.strictEqual(await savers(), 0, 'goes away when the computer is used');
   assert.match(await a.js(clock), /^3d 00:00:\d\d$/, 'the small timer is back');
+  fs.writeFileSync(process.env.IDLE_FILE + '-film', '');
+  idle(100);
+  await sleep(4000);
+  assert.strictEqual(await savers(), 0, 'stays away during a film');
+  idle(0);
   console.log('ok   the screen saver comes and goes');
   await a.js('timerHost.saver(0)');
   await sleep(300);
@@ -228,7 +233,7 @@ async function dimming() {
     const mine = all.filter((w) => w[1] === pair.pid);
     const layers = all.filter((w) => w[1] === a.pid);
     const s = mine.map((w) => [all.indexOf(w), 'window', w[2]]).concat(layers.map((w) => [all.indexOf(w), 'dark', w[2]])).sort((x, y) => x[0] - y[0]);
-    console.log('     front to back: ' + s.map(([i, k, x]) => `${i}:${k}@${x}`).join(' '));
+    console.log('     front to back: ' + s.map(([i, k, x]) => `${i}:${k}@${x}`).join(' ') + '; dark layers ' + JSON.stringify(layers.map((w) => w.slice(2))));
     assert.strictEqual(mine.length, 2, 'both stand-in windows are there');
     const [f, b] = mine.map((w) => all.indexOf(w));
     assert.ok(layers.some((w) => all.indexOf(w) > f && all.indexOf(w) < b), 'a dark layer sits between the front window and the one behind');

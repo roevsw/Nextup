@@ -16,7 +16,12 @@ app.whenReady().then(async () => {
   };
   let back = await make(40);
   let front = await make(380);
-  const raise = (w) => { w.moveTop(); if (process.platform !== 'darwin') w.focus(); };
+  const raise = (w) => {
+    // Windows lets only the program in use bring a window forward, except this way.
+    if (process.platform === 'win32') { w.setAlwaysOnTop(true); w.setAlwaysOnTop(false); }
+    w.moveTop();
+    if (process.platform !== 'darwin') w.focus();
+  };
   raise(back);
   await sleep(300);
   raise(front);

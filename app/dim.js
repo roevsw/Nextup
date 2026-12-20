@@ -11,6 +11,7 @@ const { split, isPlaced, outgoing } = require('./stack');
 
 const isMac = process.platform === 'darwin';
 const isLinux = process.platform === 'linux';
+const isWin = process.platform === 'win32';
 const FADE_MS = 200;
 const DESKTOP = 'desktop';
 const HELPERS = { darwin: 'stack-mac', win32: 'stack-win.exe', linux: 'stack-linux.py' };
@@ -23,7 +24,10 @@ let helper = null;
 let screens = []; // { bounds, layers: [layer, layer], active, key, tries, timer }
 let last = null;  // the latest report of the helper
 
-const available = () => process.platform in HELPERS && fs.existsSync(helperPath);
+// On Wayland no program may see or order the windows of others, so dimming could darken
+// the very window in use. There it is left out; Ubuntu's "Ubuntu on Xorg" login has it.
+const wayland = isLinux && (process.env.XDG_SESSION_TYPE === 'wayland' || Boolean(process.env.WAYLAND_DISPLAY));
+const available = () => !wayland && process.platform in HELPERS && fs.existsSync(helperPath);
 
 function shade(layer, value) {
   layer.value = value;
@@ -107,14 +111,15 @@ function update() {
   const ours = new Set(screens.flatMap((s) => s.layers.map((l) => l.id)));
   // The helper counts real pixels on Windows and Linux; Electron counts scaled ones.
   const toScaled = isMac ? (w) => w : (w) => {
-    const r = screen.screenToDipRect(null, { x: w[2], y: w[3], width: w[4], height: w[5] });
-    return [w[0], w[1], r.x, r.y, r.width, r.height];
+    const a = screen.screenToDipPoint({ x: w[2], y: w[3] });
+    const b = screen.screenToDipPoint({ x: w[2] + w[4], y: w[3] + w[5] });
+    return [w[0], w[1], a.x, a.y, b.x - a.x, b.y - a.y];
   };
   const windows = last.windows.map(toScaled);
   for (const s of screens) {
     if (!s.ready) continue;
     const place = split(windows, ours, s.bounds);
-    const behind = place && (place.dark ?? (isMac ? DESKTOP : last.desktop?.[0] ?? null));
+    const behind = place && (place.dark ?? (isWin ? last.desktop?.[0] ?? null : DESKTOP));
     const key = behind === null ? '' : `${place.bright}>${behind}`;
     if (key === '') {
       if (s.key !== '') { s.key = ''; fadeOut(s); }
@@ -133,22 +138,27 @@ function update() {
     } else s.tries = 0;
     s.key = key;
     s.movedAt = Date.now();
-    moveTo(s, behind);
+    moveTo(s, behind, place.front);
   }
 }
 
-function moveTo(s, behind) {
+function moveTo(s, behind, front) {
   clearInterval(s.timer);
   const old = s.layers[s.active];
   s.active = 1 - s.active;
   const next = s.layers[s.active];
   shade(next, 0);
   if (!next.w.isVisible()) next.w.showInactive();
+  // Ubuntu may choose a place of its own for a window that has just appeared.
+  if (isLinux) setTimeout(() => { if (!next.w.isDestroyed()) next.w.setBounds(s.bounds); }, 100);
   try {
     // A Mac keeps the desktop on a level of its own; one level below the ordinary
     // windows is right in front of it.
     if (isMac) next.w.setAlwaysOnTop(behind === DESKTOP, 'normal', behind === DESKTOP ? -1 : 0);
-    if (behind !== DESKTOP) next.w.moveAbove(`window:${behind}:0`);
+    // Ubuntu's desktop only knows "to the front", so there the helper brings the dark
+    // layer to the front and then the bright windows over it, the frontmost one last.
+    if (isLinux) helper?.stdin.write([next.id, ...front.toReversed()].join(' ') + '\n');
+    else if (behind !== DESKTOP) next.w.moveAbove(`window:${behind}:0`);
   } catch { return; } // that window has just closed; the next report says what is there now
   const start = old.value;
   animate(s, (t) => {

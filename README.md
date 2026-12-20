@@ -16,7 +16,7 @@ Countdown timer that stays on top of your slides, on Windows, Mac and Ubuntu.
 
 **The logo** in the top bar (beside the clock on Windows) has a menu with all of this, and Quit.
 
-**Dim other windows:** darkens everything behind the front window; the slider sets how much. Each screen is handled on its own, so the notes on your laptop stay bright while the slides are on the projector.
+**Dim other windows:** darkens everything behind the front window; the slider sets how much. Each screen is handled on its own, so the notes on your laptop stay bright while the slides are on the projector. On Ubuntu this needs the "Ubuntu on Xorg" choice at login, because the standard Wayland session does not let programs see each other's windows.
 
 | Shortcut (works inside the slide show) | Windows, Ubuntu | Mac |
 |---|---|---|

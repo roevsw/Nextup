@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('assert');
-const { split, isPlaced, outgoing } = require('../app/stack');
+const { split: splitAll, isPlaced, outgoing } = require('../app/stack');
+const split = (...args) => { const r = splitAll(...args); return r && { bright: r.bright, dark: r.dark }; };
 const left = { x: 0, y: 0, width: 1000, height: 800 };
 const right = { x: 1000, y: 0, width: 1000, height: 800 };
 const a = [1, 10, 0, 0, 500, 500], b = [2, 20, 100, 100, 500, 500], c = [3, 30, 1100, 0, 800, 800], d = [4, 40, 1200, 100, 300, 300];
@@ -13,6 +14,7 @@ assert.deepStrictEqual(split([a], ours, left), { bright: 1, dark: null }, 'only 
 assert.strictEqual(split([dark], ours, left), null, 'nothing open');
 const sheet = [5, 10, 100, 100, 200, 100];
 assert.deepStrictEqual(split([sheet, a, b], ours, left), { bright: 1, dark: 2 }, 'a dialog keeps its window bright');
+assert.deepStrictEqual(splitAll([sheet, a, b], ours, left).front, [5, 1], 'both are in front');
 assert.deepStrictEqual(split([[5, 20, 100, 100, 200, 100], a, b], ours, left), { bright: 5, dark: 1 }, "another program's window does not");
 
 assert.ok(isPlaced([a, dark, b], 9, { bright: 1, dark: 2 }));
