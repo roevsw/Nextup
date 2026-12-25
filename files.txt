@@ -1,0 +1,7 @@
+total 225977
+-rw-r--r-- 1 runneradmin 197121      6067 Dec 25 09:07 builder-debug.yml
+-rw-r--r-- 1 runneradmin 197121       357 Dec 25 09:07 latest.yml
+-rwxr-xr-x 1 runneradmin 197121 110605108 Dec 25 09:07 nextup-1.2.0-windows-portable.exe
+-rwxr-xr-x 1 runneradmin 197121 120650592 Dec 25 09:04 nextup-1.2.0-windows-setup.exe
+-rw-r--r-- 1 runneradmin 197121    126971 Dec 25 09:04 nextup-1.2.0-windows-setup.exe.blockmap
+drwxr-xr-x 1 runneradmin 197121         0 Dec 25 09:03 win-unpacked
