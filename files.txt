@@ -1,0 +1,8 @@
+total 192068
+-rw-r--r-- 1 runner runner      1646 Dec 25 09:04 builder-debug.yml
+-rw-r--r-- 1 runner runner       352 Dec 25 09:04 latest-linux-arm64.yml
+-rw-r--r-- 1 runner runner       353 Dec 25 09:04 latest-linux.yml
+drwxr-xr-x 4 runner runner      4096 Dec 25 09:02 linux-arm64-unpacked
+drwxr-xr-x 4 runner runner      4096 Dec 25 09:02 linux-unpacked
+-rw-r--r-- 1 runner runner 100935032 Dec 25 09:04 nextup-1.2.0-linux-amd64.deb
+-rw-r--r-- 1 runner runner  95711048 Dec 25 09:04 nextup-1.2.0-linux-arm64.deb
