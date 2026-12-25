@@ -2,6 +2,14 @@
 
 Countdown timer that stays on top of your slides, on Windows, Mac and Ubuntu.
 
+## Download
+
+Get the newest version from the [releases page](https://github.com/roevsw/Nextup/releases):
+
+- **Windows:** `nextup-…-windows-setup.exe`, or `nextup-…-windows-portable.exe` to run it without installing.
+- **Mac:** `nextup-…-mac-universal.dmg`, for Apple and Intel processors.
+- **Ubuntu:** `nextup-…-linux-amd64.deb`, or `nextup-…-linux-arm64.deb` for ARM processors.
+
 ## Use
 
 1. Open the timer, type a time (`20`, `5:30` or `1h 15m`) and press Enter.
@@ -39,3 +47,7 @@ The packages are not signed with a paid certificate, so the system asks once.
 `npm ci`, then `npm test` and `npm run dist`. Each system builds its own package.
 
 Dimming needs to know the order of the windows, which Electron cannot tell. A small program in `helper/` reports it (Swift on a Mac, C# on Windows, Python on Ubuntu). It reads positions only, never titles or contents.
+
+## Licence
+
+[MIT](LICENSE). To report a security problem, see [SECURITY.md](SECURITY.md).
