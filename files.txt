@@ -1,0 +1,6 @@
+total 459232
+-rw-r--r--  1 runner  staff       1646 Dec 25 09:03 builder-debug.yml
+-rw-r--r--  1 runner  staff        357 Dec 25 09:03 latest-mac.yml
+drwxr-xr-x  3 runner  staff         96 Dec 25 09:02 mac-universal
+-rw-r--r--@ 1 runner  staff  224187615 Dec 25 09:03 nextup-1.2.0-mac-universal.dmg
+-rw-r--r--  1 runner  staff     233270 Dec 25 09:03 nextup-1.2.0-mac-universal.dmg.blockmap
